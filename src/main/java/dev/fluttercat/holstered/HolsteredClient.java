@@ -6,10 +6,23 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Matrix3x2fStack;
 
 public class HolsteredClient implements ClientModInitializer {
+
+    public float totalTickProgress = 0F;
+
     @Override
     public void onInitializeClient() {
         KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -23,7 +36,7 @@ public class HolsteredClient implements ClientModInitializer {
                         InputConstants.KEY_X, // The keycode of the key.
                         CATEGORY // The category of the mapping.
                 ));
-
+        
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (equipBackslotKey.consumeClick()) {
                 if (client.player == null) return;
@@ -32,7 +45,43 @@ public class HolsteredClient implements ClientModInitializer {
                 //send payload
                 EquipBackslotServerboundPayload payload = new EquipBackslotServerboundPayload(client.player.getId());//foreshadowing is a literary device
                 ClientPlayNetworking.send(payload);
+                Holstered.LOGGER.info(String.valueOf(client.player.getAttached(Holstered.BACKSLOT_ENTITY_ATTACHMENT)));
             }
         });
+
+        HudElementRegistry.addLast(Holstered.id("last_element"), this.hudLayer());
     }
+
+
+
+
+    // #region hud_layer
+    private HudElement hudLayer() {
+        return (graphics, deltaTracker) -> {
+            // #endregion hud_layer
+
+            if (false) {
+                return;
+            }
+
+            int screenCenter = graphics.guiWidth() / 2;
+
+            //hi future me, look at Hud.class' private void extractItemHotbar(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+
+//            Identifier texture = Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_offhand_right.png");
+            Identifier texture = Holstered.id("icon.png");
+
+            // renderLayer, texture, x, y, u, v, width, height, textureWidth, textureHeight
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+//                Holstered.LOGGER.info(String.valueOf(player.getAttached(Holstered.BACKSLOT_ENTITY_ATTACHMENT)));
+                if (!player.getAttached(Holstered.BACKSLOT_ENTITY_ATTACHMENT).getItem().equals(Items.AIR)) {
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, screenCenter + 91, graphics.guiHeight() - 23, 0, 0, 29, 24, 29, 24);
+                }
+            }
+//          graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, screenCenter + 91, graphics.guiHeight() - 23, 29, 24); //actual offhand
+
+        };
+    }
+    // #endregion hud_layer
 }

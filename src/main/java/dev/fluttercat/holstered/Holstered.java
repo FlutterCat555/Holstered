@@ -9,12 +9,14 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
@@ -33,11 +35,11 @@ public class Holstered implements ModInitializer {
 			builder -> builder
 					.initializer(() -> ItemStack.EMPTY) // The default value of the Attachment, if one has not been set.
 					.syncWith(
-							ItemStack.STREAM_CODEC,  // Dictates how to turn the data into a packet to send to clients.
+							ItemStack.OPTIONAL_STREAM_CODEC,  // Dictates how to turn the data into a packet to send to clients.
 							AttachmentSyncPredicate.all() // Dictates who to send the data to.
 					)
+					.persistent(ItemStack.OPTIONAL_CODEC)//thanks google.com, very cool
 	);
-
 	@Override
 	public void onInitialize() {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
@@ -49,15 +51,9 @@ public class Holstered implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(EquipBackslotServerboundPayload.TYPE, (payload, context) -> {
 			Player player = context.player();
 			ItemStack handItem = player.getItemBySlot(EquipmentSlot.MAINHAND);
-//			Holstered.LOGGER.info(String.valueOf(handItem));
-
-			//TODO: crashes on putting empty handitem in backslot
-			if(handItem.equals(ItemStack.EMPTY)){
-				handItem = new ItemStack(Items.DIAMOND);
-			}
 			ItemStack backItem = player.getAttachedOrElse(BACKSLOT_ENTITY_ATTACHMENT,ItemStack.EMPTY);
 			player.setAttached(BACKSLOT_ENTITY_ATTACHMENT,handItem);
-			player.setItemSlot(EquipmentSlot.MAINHAND, backItem);
+			player.setItemInHand(InteractionHand.MAIN_HAND, backItem);
 		});
 
 		LOGGER.info("flutter's very original mod about backslots loaded");
