@@ -3,12 +3,19 @@
   "package": "dev.fluttercat.holstered.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ExampleMixin"
+    "ExampleMixin",
+    "InventoryMixin",
+    "LivingEntityMixin",
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "client": [
+    "CapeLayerMixin",
+    "HudMixin"
+  ]
 }

@@ -25,6 +25,7 @@
 			"dev.fluttercat.holstered.HolsteredDataGenerator"
 		]
 	},
+	"accessWidener": "holstered.accesswidener",
 	"mixins": [
 		"holstered.mixins.json"
 	],
